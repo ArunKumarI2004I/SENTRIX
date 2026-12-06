@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENTRIX | Email Investigation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="console-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-mark">S</div>
+            <h2>SENTRIX</h2>
+        </div>
+
+        <p class="nav-label">WORKSPACE</p>
+        <nav>
+            <a class="nav-item" href="{{ url_for('console') }}">Overview</a>
+            <a class="nav-item active" href="{{ url_for('investigate') }}">Email Investigation</a>
+            <a class="nav-item" href="#">Threat Indicators</a>
+            <a class="nav-item" href="#">Analytics & Evaluation</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a class="nav-item logout" href="{{ url_for('logout') }}">Sign out</a>
+        </div>
+    </aside>
+
+    <main class="console-main">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">SECURITY OPERATIONS CENTER</p>
+                <h1>Email Investigation</h1>
+            </div>
+
+            <div class="user-info">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>{{ session.username }}</strong>
+                    <small>{{ session.role }}</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <p class="eyebrow">EMAIL ANALYSIS MODULE</p>
+            <h2>Investigate a message</h2>
+            <p>Submit email details to examine suspicious indicators and supporting evidence.</p>
+        </section>
+
+        <section class="workspace-panel investigation-form">
+            <form method="POST" action="{{ url_for('investigate') }}">
+
+                <label for="sender">Sender address</label>
+                <input type="text" id="sender" name="sender"
+                       placeholder="sender@example.test" required>
+
+                <label for="reply_to">Reply-To address</label>
+                <input type="text" id="reply_to" name="reply_to"
+                       placeholder="reply@example.test">
+
+                <label for="subject">Subject</label>
+                <input type="text" id="subject" name="subject"
+                       placeholder="Email subject" required>
+
+                <label for="body">Email body</label>
+                <textarea id="body" name="body" rows="7"
+                          placeholder="Paste the email body here..." required></textarea>
+
+                <label for="urls">URLs (one per line)</label>
+                <textarea id="urls" name="urls" rows="3"
+                          placeholder="https://example.test/page"></textarea>
+
+                <button type="submit">ANALYZE EMAIL</button>
+            </form>
+        </section>
+
+        {% if result %}
+        <section class="results-section">
+
+            <div class="results-heading">
+                <p class="eyebrow">ANALYSIS COMPLETE</p>
+                <h2>Investigation Results</h2>
+            </div>
+
+            <div class="metrics-grid result-metrics">
+                <article class="metric-card">
+                    <p>Risk Score</p>
+                    <h2>{{ result.risk_score }}/100</h2>
+                    <span>Rule-based assessment</span>
+                </article>
+
+                <article class="metric-card">
+                    <p>Risk Level</p>
+                    <h2>{{ result.risk_level | replace("_", " ") | upper }}</h2>
+                    <span>Prioritization indicator</span>
+                </article>
+
+                <article class="metric-card">
+                    <p>Evidence Coverage</p>
+                    <h2>{{ result.evidence_coverage }}%</h2>
+                    <span>Observed evidence categories</span>
+                </article>
+
+                <article class="metric-card">
+                    <p>Findings</p>
+                    <h2>{{ result.findings | length }}</h2>
+                    <span>Indicators identified</span>
+                </article>
+            </div>
+
+            <div class="workspace-panel recommendation-panel">
+                <div>
+                    <p class="eyebrow">ENGINE RECOMMENDATION</p>
+                    <h2>Suggested next step</h2>
+                    <p>{{ result.recommendation }}</p>
+                </div>
+            </div>
+
+            <div class="findings-panel">
+                <p class="eyebrow">DETECTED EVIDENCE</p>
+                <h2>Findings</h2>
+
+                {% if result.findings %}
+                    {% for finding in result.findings %}
+                    <article class="finding-card">
+                        <div class="finding-header">
+                            <strong>{{ finding.code }}</strong>
+                            <span class="severity">{{ finding.severity | upper }}</span>
+                        </div>
+
+                        <p>{{ finding.description }}</p>
+                        <p class="finding-meta">Category: {{ finding.category }}</p>
+                        <p class="finding-evidence">
+                            Evidence: {{ finding.evidence }}
+                        </p>
+                    </article>
+                    {% endfor %}
+                {% else %}
+                    <div class="finding-card">
+                        No indicators were detected by the current rules.
+                        This does not establish that the email is safe.
+                    </div>
+                {% endif %}
+            </div>
+
+            <p class="disclaimer">
+                SENTRIX provides rule-based indicators, not a definitive verdict.
+                Analyst review is required before taking action.
+            </p>
+
+        </section>
+        {% endif %}
+
+        <footer class="console-footer">
+            SENTRIX · Explainable Email Security Monitoring
+        </footer>
+
+    </main>
+</body>
+</html>

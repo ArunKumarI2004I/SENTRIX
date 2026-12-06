@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENTRIX | Analytics & Evaluation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="console-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-mark">S</div>
+            <h2>SENTRIX</h2>
+        </div>
+
+        <p class="nav-label">WORKSPACE</p>
+        <nav>
+            <a class="nav-item" href="{{ url_for('console') }}">Overview</a>
+            <a class="nav-item" href="{{ url_for('investigate') }}">Email Investigation</a>
+            <a class="nav-item" href="{{ url_for('threat_indicators') }}">Threat Indicators</a>
+            <a class="nav-item active" href="{{ url_for('analytics') }}">Analytics & Evaluation</a>
+        </nav>
+
+        {% if role == "Administrator" %}
+        <p class="nav-label">ADMINISTRATION</p>
+        <nav>
+            <a class="nav-item" href="{{ url_for('admin') }}">Access Management</a>
+        </nav>
+        {% endif %}
+
+        <div class="sidebar-bottom">
+            <a class="nav-item logout" href="{{ url_for('logout') }}">Sign out</a>
+        </div>
+    </aside>
+
+    <main class="console-main">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">SECURITY OPERATIONS CENTER</p>
+                <h1>Analytics & Evaluation</h1>
+            </div>
+
+            <div class="user-info">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>{{ username }}</strong>
+                    <small>{{ role }}</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <p class="eyebrow">MODEL PERFORMANCE / EVALUATION</p>
+            <h2>Detection Performance</h2>
+            <p>
+                Evaluate SENTRIX detection performance using the
+                labelled synthetic email dataset.
+            </p>
+        </section>
+
+        {% if evaluation %}
+
+        <section class="metrics-grid">
+            <article class="metric-card">
+                <p>Emails Evaluated</p>
+                <h2>{{ evaluation.total }}</h2>
+                <span>Evaluation dataset</span>
+            </article>
+
+            <article class="metric-card">
+                <p>Accuracy</p>
+                <h2>{{ evaluation.accuracy }}%</h2>
+                <span>Overall correctness</span>
+            </article>
+
+            <article class="metric-card">
+                <p>Phishing Precision</p>
+                <h2>{{ evaluation.precision }}%</h2>
+                <span>Correct phishing predictions</span>
+            </article>
+
+            <article class="metric-card">
+                <p>Phishing Recall</p>
+                <h2>{{ evaluation.recall }}%</h2>
+                <span>Phishing cases detected</span>
+            </article>
+        </section>
+
+        <section class="workspace-panel">
+            <div>
+                <p class="eyebrow">PERFORMANCE BALANCE</p>
+                <h2>F1-Score: {{ evaluation.f1 }}%</h2>
+                <p>
+                    Harmonic mean of phishing precision and recall.
+                    Useful for understanding the balance between
+                    false alarms and missed phishing cases.
+                </p>
+            </div>
+        </section>
+
+        <section class="findings-panel">
+            <p class="eyebrow">CLASSIFICATION PERFORMANCE</p>
+            <h2>Confusion Matrix</h2>
+
+            <div class="table-wrapper">
+                <table class="evaluation-table">
+                    <thead>
+                        <tr>
+                            <th>Actual / Predicted</th>
+                            <th>Legitimate</th>
+                            <th>Phishing</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Legitimate</th>
+                            <td>{{ evaluation.tn }}</td>
+                            <td>{{ evaluation.fp }}</td>
+                        </tr>
+                        <tr>
+                            <th>Phishing</th>
+                            <td>{{ evaluation.fn }}</td>
+                            <td>{{ evaluation.tp }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="matrix-legend">
+                <span>TN: Correctly identified legitimate</span>
+                <span>FP: Legitimate incorrectly flagged</span>
+                <span>FN: Missed phishing email</span>
+                <span>TP: Correctly identified phishing</span>
+            </div>
+        </section>
+
+        <section class="findings-panel">
+            <p class="eyebrow">RISK CLASSIFICATION</p>
+            <h2>Risk-Level Distribution</h2>
+
+            <div class="risk-distribution">
+                {% for level, count in evaluation.risk_distribution.items() %}
+                <div class="risk-row">
+                    <span>{{ level|replace("_", " ")|title }}</span>
+                    <strong>{{ count }}</strong>
+                </div>
+                {% else %}
+                <p>No risk-level data available.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="findings-panel">
+            <p class="eyebrow">ERROR ANALYSIS</p>
+            <h2>False Positives ({{ evaluation.false_positives|length }})</h2>
+            <p>Legitimate emails incorrectly classified as phishing.</p>
+
+            {% for item in evaluation.false_positives %}
+            <article class="finding-card">
+                <div class="finding-header">
+                    <strong>{{ item.email_id }}</strong>
+                    <span class="severity severity-high">False Positive</span>
+                </div>
+                <p>{{ item.subject }}</p>
+                <div class="finding-meta">
+                    Risk score: {{ item.risk_score }} ·
+                    Risk level: {{ item.risk_level }}
+                </div>
+            </article>
+            {% else %}
+            <p>No false positives in this evaluation.</p>
+            {% endfor %}
+        </section>
+
+        <section class="findings-panel">
+            <p class="eyebrow">MISSED DETECTIONS</p>
+            <h2>False Negatives ({{ evaluation.false_negatives|length }})</h2>
+            <p>Phishing emails incorrectly classified as legitimate.</p>
+
+            {% for item in evaluation.false_negatives %}
+            <article class="finding-card">
+                <div class="finding-header">
+                    <strong>{{ item.email_id }}</strong>
+                    <span class="severity severity-medium">False Negative</span>
+                </div>
+                <p>{{ item.subject }}</p>
+                <div class="finding-meta">
+                    Risk score: {{ item.risk_score }} ·
+                    Risk level: {{ item.risk_level }}
+                </div>
+            </article>
+            {% else %}
+            <p>No false negatives in this evaluation.</p>
+            {% endfor %}
+        </section>
+
+        <section class="workspace-panel">
+            <div>
+                <p class="eyebrow">EVALUATION LIMITATIONS</p>
+                <h2>Human Review Required</h2>
+                <p>
+                    These metrics reflect performance on a limited
+                    synthetic dataset. They do not guarantee performance
+                    on real-world email traffic. Detection scores are
+                    indicators for analyst review, not security verdicts.
+                </p>
+            </div>
+        </section>
+
+        {% else %}
+
+        <section class="workspace-panel">
+            <div>
+                <p class="eyebrow">EVALUATION DATA UNAVAILABLE</p>
+                <h2>No evaluation results found</h2>
+                <p>
+                    Run the evaluation pipeline to generate
+                    datasets/evaluation_results.csv.
+                </p>
+            </div>
+        </section>
+
+        {% endif %}
+
+        <footer class="console-footer">
+            SENTRIX · Explainable Email Security Monitoring
+        </footer>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENTRIX | Access Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="console-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-mark">S</div>
+            <h2>SENTRIX</h2>
+        </div>
+
+        <p class="nav-label">WORKSPACE</p>
+        <nav>
+            <a class="nav-item" href="{{ url_for('console') }}">Overview</a>
+            <a class="nav-item" href="{{ url_for('investigate') }}">Email Investigation</a>
+            <a class="nav-item" href="{{ url_for('threat_indicators') }}">Threat Indicators</a>
+            <a class="nav-item" href="{{ url_for('analytics') }}">Analytics & Evaluation</a>
+        </nav>
+
+        <p class="nav-label">ADMINISTRATION</p>
+        <nav>
+            <a class="nav-item active" href="{{ url_for('admin') }}">Access Management</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a class="nav-item logout" href="{{ url_for('logout') }}">Sign out</a>
+        </div>
+    </aside>
+
+    <main class="console-main">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">SYSTEM ADMINISTRATION</p>
+                <h1>Access Management</h1>
+            </div>
+
+            <div class="user-info">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>{{ username }}</strong>
+                    <small>{{ role }}</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <p class="eyebrow">ADMINISTRATOR WORKSPACE</p>
+            <h2>Identity & Access Control</h2>
+            <p>
+                Review configured accounts, role definitions
+                and system access permissions.
+            </p>
+        </section>
+
+        <section class="metrics-grid">
+            <article class="metric-card">
+                <p>Registered Accounts</p>
+                <h2>{{ users|length }}</h2>
+                <span>Configured demo accounts</span>
+            </article>
+
+            <article class="metric-card">
+                <p>Available Roles</p>
+                <h2>{{ roles|length }}</h2>
+                <span>Defined access levels</span>
+            </article>
+
+            <article class="metric-card">
+                <p>Active Accounts</p>
+                <h2>{{ users|selectattr("status", "equalto", "Active")|list|length }}</h2>
+                <span>Current account status</span>
+            </article>
+
+            <article class="metric-card">
+                <p>Access Control</p>
+                <h2>RBAC</h2>
+                <span>Role-based permissions</span>
+            </article>
+        </section>
+
+        <section class="findings-panel">
+            <p class="eyebrow">IDENTITY DIRECTORY</p>
+            <h2>Registered Users</h2>
+            <p>Accounts currently configured in SENTRIX.</p>
+
+            <div class="table-wrapper">
+                <table class="evaluation-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Assigned Role</th>
+                            <th>Account Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.role }}</td>
+                            <td>
+                                <span class="account-status">
+                                    {{ user.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3">No accounts configured.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="findings-panel">
+            <p class="eyebrow">ROLE DEFINITIONS</p>
+            <h2>Access Roles</h2>
+
+            <div class="admin-role-grid">
+                {% for item in roles %}
+                <article class="finding-card">
+                    <div class="finding-header">
+                        <strong>{{ item.name }}</strong>
+                        <span class="severity severity-medium">ROLE</span>
+                    </div>
+                    <p>{{ item.description }}</p>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="findings-panel">
+            <p class="eyebrow">AUTHORIZATION POLICY</p>
+            <h2>Permission Matrix</h2>
+
+            <div class="table-wrapper">
+                <table class="evaluation-table">
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            {% for item in roles %}
+                            <th>{{ item.name }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% set modules = [
+                            "Overview",
+                            "Investigation",
+                            "Threat Indicators",
+                            "Analytics",
+                            "Access Management"
+                        ] %}
+
+                        {% for module in modules %}
+                        <tr>
+                            <th>{{ module }}</th>
+
+                            {% for item in roles %}
+                            <td>
+                                {% if module in permissions[item.name] %}
+                                <span class="permission-allowed">ALLOWED</span>
+                                {% else %}
+                                <span class="permission-denied">RESTRICTED</span>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="workspace-panel">
+            <div>
+                <p class="eyebrow">ACCESS CONTROL NOTICE</p>
+                <h2>Administrative oversight</h2>
+                <p>
+                    This prototype currently displays a configuration-based
+                    account registry and role permission reference.
+                    Account creation, role modification and persistent
+                    account management are not yet implemented.
+                </p>
+            </div>
+        </section>
+
+        <footer class="console-footer">
+            SENTRIX · Explainable Email Security Monitoring
+        </footer>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+
+[
+  {
+    "code": "REPLY_TO_MISMATCH",
+    "category": "email_identity",
+    "severity": "medium",
+    "description": "Sender and reply-to domains differ.",
+    "evidence": "Sender: example.test | Reply-to: external.test"
+  },
+  {
+    "code": "URGENCY_LANGUAGE",
+    "category": "email_content",
+    "severity": "low",
+    "description": "Urgency-related language detected.",
+    "evidence": "Phrase detected: verify immediately"
+  }
+]

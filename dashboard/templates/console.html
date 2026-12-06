@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENTRIX | SOC Console</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="console-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-mark">S</div>
+            <h2>SENTRIX</h2>
+        </div>
+
+        <p class="nav-label">WORKSPACE</p>
+        <nav>
+            <a class="nav-item active" href="{{ url_for('console') }}">Overview</a>
+            <a class="nav-item" href="{{ url_for('investigate') }}">Email Investigation</a>
+            <a class="nav-item" href="{{ url_for('threat_indicators') }}">Threat Indicators</a>
+            <a class="nav-item" href="{{ url_for('analytics') }}">Analytics & Evaluation</a>
+        </nav>
+
+        {% if role == "Administrator" %}
+        <p class="nav-label">ADMINISTRATION</p>
+        <nav>
+            <a class="nav-item" href="{{ url_for('admin') }}">Access Management</a>
+        </nav>
+        {% endif %}
+
+        <div class="sidebar-bottom">
+            <a class="nav-item logout" href="{{ url_for('logout') }}">Sign out</a>
+        </div>
+    </aside>
+
+    <main class="console-main">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">SECURITY OPERATIONS CENTER</p>
+                <h1>Overview</h1>
+            </div>
+
+            <div class="user-info">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>{{ username }}</strong>
+                    <small>{{ role }}</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <p class="eyebrow">SYSTEM STATUS / ONLINE</p>
+            <h2>Welcome back, {{ username }}.</h2>
+            <p>Your security monitoring workspace is ready.</p>
+        </section>
+
+        <section class="metrics-grid">
+            <article class="metric-card">
+                <p>Emails Analyzed</p>
+                <h2>40</h2>
+                <span>Evaluation dataset</span>
+            </article>
+
+            <article class="metric-card">
+                <p>Phishing Detected</p>
+                <h2>08</h2>
+                <span>Prototype evaluation</span>
+            </article>
+
+            <article class="metric-card">
+                <p>False Positives</p>
+                <h2>00</h2>
+                <span>Current evaluation baseline</span>
+            </article>
+
+            <article class="metric-card">
+                <p>Detection Recall</p>
+                <h2>40%</h2>
+                <span>Current evaluation baseline</span>
+            </article>
+        </section>
+
+        <section class="workspace-panel">
+            <div>
+                <p class="eyebrow">ANALYST WORKSPACE</p>
+                <h2>Investigation Queue</h2>
+                <p>
+                    Email investigations and evidence will appear here
+                    when the analysis engine is connected.
+                </p>
+            </div>
+            <span class="coming-soon">INTEGRATION PENDING</span>
+        </section>
+
+        <footer class="console-footer">
+            SENTRIX · Explainable Email Security Monitoring
+        </footer>
+    </main>
+
+</body>
+</html>
